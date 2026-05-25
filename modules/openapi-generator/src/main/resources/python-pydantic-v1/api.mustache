@@ -214,7 +214,18 @@ class {{classname}}:
                 _query_params.append(('{{baseName}}', _params['{{paramName}}']))
             {{/isDate}}
             {{^isDate}}
+            {{#isMap}}
+            {{#isExplode}}
+            for _k, _v in _params['{{paramName}}'].items():
+                _query_params.append((_k, _v))
+            {{/isExplode}}
+            {{^isExplode}}
+            _query_params.append(('{{baseName}}', _params['{{paramName}}']))
+            {{/isExplode}}
+            {{/isMap}}
+            {{^isMap}}
             _query_params.append(('{{baseName}}', _params['{{paramName}}']{{#isEnumRef}}.value{{/isEnumRef}}))
+            {{/isMap}}
             {{/isDate}}
             {{/isDateTime}}
             {{#isArray}}

@@ -487,6 +487,25 @@ public class PythonPydanticV1ClientCodegenTest {
         Assert.assertEquals(op.allParams.get(0).baseName, "dict_string_integer");
     }
 
+    @Test(description = "free-form object query parameter with style=form, explode=true should explode into per-entry query params (issue #21928)")
+    public void testFreeFormObjectQueryParameterExplode() {
+        // See PythonClientCodegenTest.testFreeFormObjectQueryParameterExplode for context.
+        final OpenAPI openAPI = TestUtils.parseFlattenSpec(
+                "src/test/resources/3_0/petstore-with-fake-endpoints-models-for-testing.yaml");
+        final PythonPydanticV1ClientCodegen codegen = new PythonPydanticV1ClientCodegen();
+        codegen.setOpenAPI(openAPI);
+
+        Operation op = openAPI.getPaths().get("/fake/test-query-parameters").getPut();
+        CodegenOperation cgOp = codegen.fromOperation("/fake/test-query-parameters", "put", op, null);
+        CodegenParameter language = cgOp.allParams.stream()
+                .filter(p -> "language".equals(p.baseName))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("expected a 'language' parameter on /fake/test-query-parameters"));
+
+        Assert.assertTrue(language.isMap);
+        Assert.assertTrue(language.isExplode);
+    }
+
     @Test(description = "convert a model with dollar signs")
     public void modelTestDollarSign() {
         final OpenAPI openAPI = TestUtils.parseFlattenSpec("src/test/resources/3_0/dollar-in-names-pull14359.yaml");

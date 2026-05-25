@@ -9515,7 +9515,8 @@ class FakeApi:
             
         if language is not None:
             
-            _query_params.append(('language', language))
+            for _k, _v in language.items():
+                _query_params.append((_k, _v))
             
         if allow_empty is not None:
             

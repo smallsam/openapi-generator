@@ -4507,7 +4507,8 @@ class FakeApi:
             _collection_formats['context'] = 'multi'
 
         if _params.get('language') is not None:  # noqa: E501
-            _query_params.append(('language', _params['language']))
+            for _k, _v in _params['language'].items():
+                _query_params.append((_k, _v))
 
         if _params.get('allow_empty') is not None:  # noqa: E501
             _query_params.append(('allowEmpty', _params['allow_empty']))

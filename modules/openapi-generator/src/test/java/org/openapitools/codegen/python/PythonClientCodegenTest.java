@@ -493,6 +493,31 @@ public class PythonClientCodegenTest {
         Assert.assertEquals(op.allParams.get(0).baseName, "dict_string_integer");
     }
 
+    @Test(description = "free-form object query parameter with style=form, explode=true should explode into per-entry query params (issue #21928)")
+    public void testFreeFormObjectQueryParameterExplode() {
+        // The /fake/test-query-parameters operation already declares a `language`
+        // query parameter as `type: object, additionalProperties: { type: string }`.
+        // OpenAPI 3.0 defaults `style: form, explode: true` for query parameters,
+        // which is exactly the case this PR fixes - so this is the existing fixture
+        // we assert against, rather than introducing a new test spec.
+        final OpenAPI openAPI = TestUtils.parseFlattenSpec(
+                "src/test/resources/3_0/petstore-with-fake-endpoints-models-for-testing.yaml");
+        final PythonClientCodegen codegen = new PythonClientCodegen();
+        codegen.setOpenAPI(openAPI);
+
+        Operation op = openAPI.getPaths().get("/fake/test-query-parameters").getPut();
+        CodegenOperation cgOp = codegen.fromOperation("/fake/test-query-parameters", "put", op, null);
+        CodegenParameter language = cgOp.allParams.stream()
+                .filter(p -> "language".equals(p.baseName))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("expected a 'language' parameter on /fake/test-query-parameters"));
+
+        Assert.assertTrue(language.isMap,
+                "expected isMap=true for a type:object/additionalProperties query param");
+        Assert.assertTrue(language.isExplode,
+                "expected isExplode=true (default for style=form on query params per OpenAPI 3.0)");
+    }
+
     @Test(description = "convert a model with dollar signs")
     public void modelTestDollarSign() {
         final OpenAPI openAPI = TestUtils.parseFlattenSpec("src/test/resources/3_0/dollar-in-names-pull14359.yaml");
